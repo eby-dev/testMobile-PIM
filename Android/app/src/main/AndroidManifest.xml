@@ -6,7 +6,9 @@
 
     <application
         android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
         android:label="PIM Sales Visit"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:theme="@style/Theme.PimSalesVisit"
         android:usesCleartextTraffic="false">
         <activity
