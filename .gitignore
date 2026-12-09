@@ -1,0 +1,13 @@
+BE/.env
+BE/.env.*.local
+BE/vendor/
+BE/storage/*.key
+BE/public/storage
+BE/database/*.sqlite
+BE/database/*.sqlite-*
+Android/.gradle/
+Android/.idea/
+Android/local.properties
+Android/.kotlin/
+Android/app/build/
+Android/build/
