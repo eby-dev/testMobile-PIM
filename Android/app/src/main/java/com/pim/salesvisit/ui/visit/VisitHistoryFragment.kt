@@ -1,0 +1,41 @@
+package com.pim.salesvisit.ui.visitimport com.pim.salesvisit.ui.common.addCardimport com.pim.salesvisit.ui.common.formatJakarta
+
+import com.pim.salesvisit.ui.common.StateFragment
+import com.pim.salesvisit.ui.common.LocationStateFragment
+import com.pim.salesvisit.viewmodel.MainViewModel
+
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import com.pim.salesvisit.data.dto.visit.VisitDto
+import com.pim.salesvisit.databinding.FragmentHistoryBinding
+
+class VisitHistoryFragment : StateFragment() {
+    private var _binding: FragmentHistoryBinding? = null
+    private val binding get() = _binding!!
+    private var renderedVisits: List<VisitDto>? = null
+
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, state: Bundle?): View {
+        _binding = FragmentHistoryBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, state: Bundle?) {
+        observeState { state ->
+            if (renderedVisits != state.visits) {
+                renderedVisits = state.visits
+                binding.emptyMessage.visibility = if (state.visits.isEmpty()) View.VISIBLE else View.GONE
+                binding.visitList.removeAllViews()
+                state.visits.forEach { visit ->
+                    addCard(binding.visitList, visit.customer?.name ?: "Customer #${visit.customer_id}", "${visit.check_in_at.formatJakarta()} · ${visit.status}") {
+                        viewModel.showVisit(visit)
+                    }
+                }
+            }
+        }
+    }
+
+    override fun onDestroyView() { super.onDestroyView(); _binding = null }
+}
+

@@ -1,0 +1,13 @@
+<resources>
+    <style name="Theme.PimSalesVisit" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/pim_red</item>
+        <item name="colorPrimaryContainer">#FFF1F0</item>
+        <item name="colorSecondary">@color/pim_red_dark</item>
+        <item name="colorSecondaryContainer">@color/pim_red_container</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>

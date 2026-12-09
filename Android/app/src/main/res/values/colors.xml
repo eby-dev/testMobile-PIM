@@ -1,0 +1,9 @@
+<resources>
+    <color name="pim_red">#D40F07</color>
+    <color name="pim_red_dark">#A50C06</color>
+    <color name="pim_background">#F5F5F5</color>
+    <color name="pim_text">#252525</color>
+    <color name="pim_secondary">#6B7280</color>
+    <color name="pim_divider">#E5E7EB</color>
+    <color name="pim_red_container">#FFF1F0</color>
+</resources>
