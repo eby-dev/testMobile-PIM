@@ -6,6 +6,7 @@ import com.pim.salesvisit.ui.common.formatJakarta
 import com.pim.salesvisit.ui.common.StateFragment
 import com.pim.salesvisit.ui.common.LocationStateFragment
 import androidx.fragment.app.activityViewModels
+import androidx.core.widget.doAfterTextChanged
 import com.pim.salesvisit.viewmodel.visit.VisitViewModel
 
 import android.os.Bundle
@@ -14,9 +15,11 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.CheckBox
 import androidx.appcompat.app.AlertDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.pim.salesvisit.data.dto.product.ProductDto
 import com.pim.salesvisit.data.dto.visit.VisitDto
 import com.pim.salesvisit.databinding.FragmentActiveVisitBinding
+import com.pim.salesvisit.databinding.DialogCancelVisitBinding
 import com.pim.salesvisit.databinding.ItemProductSelectionBinding
 
 class ActiveVisitFragment : LocationStateFragment() {
@@ -98,20 +101,30 @@ class ActiveVisitFragment : LocationStateFragment() {
     }
 
     private fun showCancelDialog() {
-        val input = com.google.android.material.textfield.TextInputEditText(requireContext()).apply {
-            hint = "Alasan pembatalan"
-            minLines = 2
-        }
-        AlertDialog.Builder(requireContext())
-            .setTitle("Batalkan kunjungan")
-            .setMessage("Data check-in tetap tersimpan.")
-            .setView(input)
+        val dialogBinding = DialogCancelVisitBinding.inflate(layoutInflater)
+        val dialog = MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Batalkan kunjungan?")
+            .setView(dialogBinding.root)
             .setNegativeButton("Kembali", null)
-            .setPositiveButton("Batalkan") { _, _ ->
-                val reason = input.text?.toString().orEmpty()
-                if (reason.isBlank()) toast("Alasan pembatalan wajib diisi.") else visitViewModel.cancelVisit(reason)
+            .setPositiveButton("Batalkan", null)
+            .create()
+
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val reason = dialogBinding.reasonInput.text?.toString().orEmpty().trim()
+                if (reason.isBlank()) {
+                    dialogBinding.reasonLayout.error = "Alasan pembatalan wajib diisi."
+                    dialogBinding.reasonInput.requestFocus()
+                } else {
+                    visitViewModel.cancelVisit(reason)
+                    dialog.dismiss()
+                }
             }
-            .show()
+            dialogBinding.reasonInput.doAfterTextChanged {
+                if (!it.isNullOrBlank()) dialogBinding.reasonLayout.error = null
+            }
+        }
+        dialog.show()
     }
 
     override fun onDestroyView() { super.onDestroyView(); _binding = null }
