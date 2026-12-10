@@ -62,10 +62,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun logout() = request {
-        api.logout()
-        tokenStore.token = null
-        tokenStore.userName = null
-        update { AppState(page = AppPage.LOGIN, message = "Logout berhasil.") }
+        // Invalidate the local session first so logout still works when the
+        // server rejects an expired or revoked token.
+        runCatching { api.logout() }
+        clearSession("Logout berhasil.")
     }
 
     fun loadDashboard() = request { loadDashboardData() }
@@ -172,11 +172,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 action()
             } catch (error: Exception) {
-                update { it.copy(message = errorMessage(error)) }
+                if (error is HttpException && error.code() == 401 && !tokenStore.token.isNullOrBlank()) {
+                    clearSession("Sesi berakhir. Silakan login kembali.")
+                } else {
+                    update { it.copy(message = errorMessage(error)) }
+                }
             } finally {
                 update { it.copy(loading = false) }
             }
         }
+    }
+
+    private fun clearSession(message: String) {
+        tokenStore.token = null
+        tokenStore.userName = null
+        update { AppState(page = AppPage.LOGIN, message = message) }
     }
 
     private fun errorMessage(error: Exception): String {
