@@ -56,14 +56,30 @@ abstract class LocationStateFragment : StateFragment() {
 
     private fun readLocation(action: (Double, Double) -> Unit) {
         if (!isAdded) return
+        val context = requireContext()
+        val hasLocationPermission = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.ACCESS_FINE_LOCATION,
+        ) == PackageManager.PERMISSION_GRANTED || ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.ACCESS_COARSE_LOCATION,
+        ) == PackageManager.PERMISSION_GRANTED
+        if (!hasLocationPermission) {
+            toast("Izin lokasi diperlukan untuk merekam kunjungan.")
+            return
+        }
         toast("Mengambil lokasi perangkat…")
-        LocationServices.getFusedLocationProviderClient(requireActivity())
-            .getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, CancellationTokenSource().token)
-            .addOnSuccessListener { location ->
-                if (location == null) toast("Lokasi tidak tersedia. Periksa GPS dan coba lagi.")
-                else action(location.latitude, location.longitude)
-            }
-            .addOnFailureListener { toast("Lokasi gagal diperoleh: ${it.localizedMessage ?: "GPS tidak tersedia."}") }
+        try {
+            LocationServices.getFusedLocationProviderClient(requireActivity())
+                .getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, CancellationTokenSource().token)
+                .addOnSuccessListener { location ->
+                    if (location == null) toast("Lokasi tidak tersedia. Periksa GPS dan coba lagi.")
+                    else action(location.latitude, location.longitude)
+                }
+                .addOnFailureListener { toast("Lokasi gagal diperoleh: ${it.localizedMessage ?: "GPS tidak tersedia."}") }
+        } catch (_: SecurityException) {
+            toast("Izin lokasi diperlukan untuk merekam kunjungan.")
+        }
     }
 }
 
