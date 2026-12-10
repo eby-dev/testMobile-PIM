@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use App\Models\Product;
+use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -18,9 +18,16 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         User::updateOrCreate(
-            ['email' => 'sales@pim.test'],
-            ['name' => 'Demo Sales', 'password' => Hash::make('PimSales123!')],
+            ['email' => 'admin@pim.test'],
+            ['name' => 'Admin PIM', 'password' => Hash::make('admin')],
         );
+
+        foreach (range(1, 3) as $number) {
+            User::updateOrCreate(
+                ['email' => "sales{$number}@pim.test"],
+                ['name' => "Sales {$number}", 'password' => Hash::make("sales{$number}")],
+            );
+        }
 
         $products = [
             ['J1.2.ALK.03', 'ALKOHOL 70% @1000 ML', 'BTL'],
