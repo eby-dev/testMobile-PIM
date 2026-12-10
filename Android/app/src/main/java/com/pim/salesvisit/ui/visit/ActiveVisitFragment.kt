@@ -45,6 +45,7 @@ class ActiveVisitFragment : LocationStateFragment() {
             }
         }
         binding.cancelVisitButton.setOnClickListener { showCancelDialog() }
+        binding.cancelVisitButton.visibility = View.GONE
         observeState { state ->
             if (renderedVisit != state.activeVisit || renderedProducts != state.products) {
                 renderedVisit = state.activeVisit
@@ -66,7 +67,7 @@ class ActiveVisitFragment : LocationStateFragment() {
         binding.pimConfirmed.visibility = contentVisibility
         binding.saveProductsButton.visibility = contentVisibility
         binding.checkOutButton.visibility = contentVisibility
-        binding.cancelVisitButton.visibility = contentVisibility
+        binding.cancelVisitButton.visibility = View.GONE
         if (visit == null) return
         binding.visitCustomer.text = visit.customer?.name ?: "Customer #${visit.customer_id}"
         binding.checkInInfo.text = "Check-in ${visit.check_in_at.formatJakarta()}\n${visit.check_in_latitude}, ${visit.check_in_longitude}"
