@@ -1,10 +1,10 @@
 # PIM Sales Visit
 
-Aplikasi Android untuk mengelola customer dan mencatat kunjungan sales. Android memakai API Laravel; data aplikasi disimpan di MySQL.
+Aplikasi mobile untuk mengelola customer dan mencatat kunjungan sales. Mobile memakai API Laravel; data aplikasi disimpan di MySQL.
 
 ## Isi project
 
-- `BE/` — Laravel REST API, autentikasi Sanctum, dan database.
+- `BE/` — Laravel REST API, halaman Web admin, autentikasi Sanctum, dan database.
 - `Android/` — aplikasi native Kotlin dengan MVVM dan Material Design 3.
 - `BE/API.md` — endpoint, payload, dan aturan API.
 
@@ -22,9 +22,14 @@ Aplikasi Android untuk mengelola customer dan mencatat kunjungan sales. Android 
    php artisan serve --host=0.0.0.0
    ```
 
-Akun demo: `sales@pim.test` / `PimSales123!`.
+| Pengguna | Email | Password | Akses |
+| --- | --- | --- | --- |
+| Admin | `admin@pim.test` | `admin` | Web |
+| Sales 1 | `sales1@pim.test` | `sales1` | Mobile |
+| Sales 2 | `sales2@pim.test` | `sales2` | Mobile |
+| Sales 3 | `sales3@pim.test` | `sales3` | Mobile |
 
-## Menjalankan Android
+## Menjalankan Mobile
 
 Buka folder `Android/` di Android Studio. Atur `API_BASE_URL` di `Android/local.properties`, dengan garis `sdk.dir` tetap dipertahankan:
 

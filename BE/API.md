@@ -22,11 +22,11 @@ Contoh respons login:
 {
   "message": "Login berhasil.",
   "token": "<token>",
-  "user": { "id": 1, "name": "Demo Sales", "email": "sales@pim.test" }
+  "user": { "id": 1, "name": "Sales 1", "email": "sales1@pim.test" }
 }
 ```
 
-Akun demo: `sales@pim.test` / `PimSales123!`.
+Akun sales untuk login API Mobile: `sales1@pim.test` / `sales1`, `sales2@pim.test` / `sales2`, atau `sales3@pim.test` / `sales3`. Akun admin `admin@pim.test` hanya digunakan untuk halaman Web.
 
 ## Customer
 
