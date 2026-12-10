@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.google.gson.JsonParser
 import com.pim.salesvisit.data.remote.ApiClient
 import com.pim.salesvisit.data.remote.TokenStore
+import java.io.IOException
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
 
@@ -14,9 +15,9 @@ abstract class FeatureViewModel(application: Application) : AndroidViewModel(app
     protected val tokenStore = TokenStore(application)
     protected fun update(transform: (AppState) -> AppState) = AppStateStore.update(transform)
 
-    protected fun request(action: suspend () -> Unit) {
-        if (AppStateStore.state.value.loading) return
-        update { it.copy(loading = true, message = null) }
+    protected fun request(allowConcurrent: Boolean = false, action: suspend () -> Unit) {
+        if (!allowConcurrent && AppStateStore.state.value.loading) return
+        AppStateStore.beginRequest()
         viewModelScope.launch {
             try {
                 action()
@@ -29,13 +30,16 @@ abstract class FeatureViewModel(application: Application) : AndroidViewModel(app
                     update { it.copy(message = errorMessage(error)) }
                 }
             } finally {
-                update { it.copy(loading = false) }
+                AppStateStore.endRequest()
             }
         }
     }
 
     protected fun errorMessage(error: Exception): String {
         if (error is HttpException) {
+            if (error.code() == 502) return "Server sedang tidak tersedia (502). Coba lagi beberapa saat."
+            if (error.code() in 500..599) return "Server sedang bermasalah (${error.code()}). Coba lagi nanti."
+
             val body = error.response()?.errorBody()?.string()
             if (!body.isNullOrBlank()) runCatching {
                 val root = JsonParser.parseString(body).asJsonObject
@@ -44,6 +48,9 @@ abstract class FeatureViewModel(application: Application) : AndroidViewModel(app
                 return root.get("message")?.asString ?: "Permintaan gagal (${error.code()})."
             }
             return "Permintaan gagal (${error.code()})."
+        }
+        if (error is IOException) {
+            return "Tidak dapat terhubung ke server. Periksa koneksi internet lalu coba lagi."
         }
         return error.localizedMessage ?: "Tidak dapat terhubung ke server. Periksa internet dan alamat API."
     }

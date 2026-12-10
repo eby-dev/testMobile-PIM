@@ -12,9 +12,12 @@ import com.pim.salesvisit.data.remote.asTextPart
 import java.io.File
 
 class CustomerViewModel(application: Application) : FeatureViewModel(application) {
-    fun openCustomers(search: String = "") = request {
-        val customers = api.customers(search).data
-        update { it.copy(page = AppPage.CUSTOMERS, customers = customers) }
+    fun openCustomers(search: String = "") {
+        update { it.copy(page = AppPage.CUSTOMERS) }
+        request(allowConcurrent = true) {
+            val customers = api.customers(search).data
+            update { it.copy(customers = customers) }
+        }
     }
 
     fun searchCustomers(search: String) = request {

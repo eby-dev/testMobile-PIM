@@ -8,7 +8,11 @@ import com.pim.salesvisit.viewmodel.FeatureViewModel
 import android.app.Application
 
 class DashboardViewModel(application: Application) : FeatureViewModel(application) {
-    fun loadDashboard() = request { loadDashboardData() }
+    fun loadDashboard() {
+        update { it.copy(page = AppPage.DASHBOARD) }
+        request(allowConcurrent = true) { loadDashboardData() }
+    }
+
     fun backToDashboard() = loadDashboard()
 
     fun openDashboard() = loadDashboard()
@@ -18,6 +22,6 @@ class DashboardViewModel(application: Application) : FeatureViewModel(applicatio
     private suspend fun loadDashboardData() {
         val active = api.activeVisit().data
         val visits = api.visits().data
-        update { it.copy(page = AppPage.DASHBOARD, activeVisit = active, visits = visits) }
+        update { it.copy(activeVisit = active, visits = visits) }
     }
 }

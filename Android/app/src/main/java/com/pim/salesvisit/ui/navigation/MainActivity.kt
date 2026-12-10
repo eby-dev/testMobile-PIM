@@ -23,7 +23,6 @@ import com.pim.salesvisit.ui.profile.ProfileFragment
 
 import android.os.Bundle
 import android.os.Build
-import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
@@ -37,6 +36,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.pim.salesvisit.databinding.ActivityMainBinding
+import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
@@ -64,9 +64,12 @@ class MainActivity : AppCompatActivity() {
                 AppStateStore.state.collect { state ->
                     if (currentPage != state.page) showPage(state.page)
                     binding.progressBar.visibility = if (state.loading) android.view.View.VISIBLE else android.view.View.GONE
-                    if (!state.message.isNullOrBlank() && state.message != lastMessage) {
-                        lastMessage = state.message
-                        Toast.makeText(this@MainActivity, state.message, Toast.LENGTH_LONG).show()
+                    val message = state.message
+                    if (message.isNullOrBlank()) {
+                        lastMessage = null
+                    } else if (message != lastMessage) {
+                        lastMessage = message
+                        Snackbar.make(binding.root, message, Snackbar.LENGTH_LONG).show()
                     }
                 }
             }
@@ -101,6 +104,7 @@ class MainActivity : AppCompatActivity() {
                 R.id.nav_customers -> customerViewModel.openCustomers()
                 R.id.nav_history -> visitViewModel.openHistory()
                 R.id.nav_profile -> profileViewModel.openProfile()
+                else -> return@setOnItemSelectedListener false
             }
             true
         }

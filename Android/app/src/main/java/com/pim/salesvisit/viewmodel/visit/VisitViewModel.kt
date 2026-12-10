@@ -47,9 +47,12 @@ class VisitViewModel(application: Application) : FeatureViewModel(application) {
         loadDashboardData()
     }
 
-    fun openHistory() = request {
-        val visits = api.visits().data
-        update { it.copy(page = AppPage.HISTORY, visits = visits) }
+    fun openHistory() {
+        update { it.copy(page = AppPage.HISTORY) }
+        request(allowConcurrent = true) {
+            val visits = api.visits().data
+            update { it.copy(visits = visits) }
+        }
     }
 
     fun showVisit(visit: com.pim.salesvisit.data.dto.visit.VisitDto) = request {
@@ -60,6 +63,6 @@ class VisitViewModel(application: Application) : FeatureViewModel(application) {
     private suspend fun loadDashboardData() {
         val active = api.activeVisit().data
         val visits = api.visits().data
-        update { it.copy(page = AppPage.DASHBOARD, activeVisit = active, visits = visits) }
+        update { it.copy(activeVisit = active, visits = visits) }
     }
 }
