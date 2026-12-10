@@ -13,10 +13,10 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->foreignId('customer_id')->constrained()->cascadeOnDelete();
             $table->string('status', 20)->default('active')->index();
-            $table->timestamp('check_in_at');
+            $table->dateTime('check_in_at');
             $table->decimal('check_in_latitude', 10, 7);
             $table->decimal('check_in_longitude', 10, 7);
-            $table->timestamp('check_out_at')->nullable();
+            $table->dateTime('check_out_at')->nullable();
             $table->decimal('check_out_latitude', 10, 7)->nullable();
             $table->decimal('check_out_longitude', 10, 7)->nullable();
             $table->string('cancellation_reason')->nullable();
