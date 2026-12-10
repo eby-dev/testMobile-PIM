@@ -1,8 +1,12 @@
-package com.pim.salesvisit.ui.visitimport com.pim.salesvisit.ui.common.formatJakarta
+package com.pim.salesvisit.ui.visit
+
+import com.pim.salesvisit.ui.common.formatJakarta
+
 
 import com.pim.salesvisit.ui.common.StateFragment
 import com.pim.salesvisit.ui.common.LocationStateFragment
-import com.pim.salesvisit.viewmodel.MainViewModel
+import androidx.fragment.app.activityViewModels
+import com.pim.salesvisit.viewmodel.visit.VisitViewModel
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -13,8 +17,10 @@ import androidx.appcompat.app.AlertDialog
 import com.pim.salesvisit.data.dto.product.ProductDto
 import com.pim.salesvisit.data.dto.visit.VisitDto
 import com.pim.salesvisit.databinding.FragmentActiveVisitBinding
-import com.pim.salesvisit.databinding.ItemProductSelectionBinding
+import com.pim.salesvisit.databinding.ItemProductSelectionBinding
+
 class ActiveVisitFragment : LocationStateFragment() {
+    private val visitViewModel: VisitViewModel by activityViewModels()
     private var _binding: FragmentActiveVisitBinding? = null
     private val binding get() = _binding!!
     private var renderedVisit: VisitDto? = null
@@ -32,7 +38,7 @@ class ActiveVisitFragment : LocationStateFragment() {
             if (!binding.competitorConfirmed.isChecked || !binding.pimConfirmed.isChecked) {
                 toast("Konfirmasi kedua bagian produk sebelum check-out.")
             } else saveProductConfirmation {
-                requestLocation { lat, lon -> viewModel.checkout(lat, lon) }
+                requestLocation { lat, lon -> visitViewModel.checkout(lat, lon) }
             }
         }
         binding.cancelVisitButton.setOnClickListener { showCancelDialog() }
@@ -53,7 +59,8 @@ class ActiveVisitFragment : LocationStateFragment() {
         binding.competitorInput.visibility = contentVisibility
         binding.competitorConfirmed.visibility = contentVisibility
         binding.productList.visibility = contentVisibility
-        binding.emptyProductsMessage.visibility = contentVisibility        binding.pimConfirmed.visibility = contentVisibility
+        binding.emptyProductsMessage.visibility = contentVisibility
+        binding.pimConfirmed.visibility = contentVisibility
         binding.saveProductsButton.visibility = contentVisibility
         binding.checkOutButton.visibility = contentVisibility
         binding.cancelVisitButton.visibility = contentVisibility
@@ -66,13 +73,22 @@ class ActiveVisitFragment : LocationStateFragment() {
         binding.productList.removeAllViews()
         productChecks.clear()
         val selected = visit.products.map { it.id }.toSet()
-        binding.emptyProductsMessage.visibility = if (products.isEmpty()) View.VISIBLE else View.GONE        products.forEach { product ->
-            val row = ItemProductSelectionBinding.inflate(layoutInflater, binding.productList, false)            row.productCode.text = product.item_code            row.productDescription.text = product.description            row.productUnit.text = product.unit            row.selectProductCheckBox.contentDescription = "Produk ${product.description}, ${product.unit}"            row.selectProductCheckBox.isChecked = product.id in selected            binding.productList.addView(row.root)            val checkbox = row.selectProductCheckBox            productChecks += product to checkbox
+        binding.emptyProductsMessage.visibility = if (products.isEmpty()) View.VISIBLE else View.GONE
+        products.forEach { product ->
+            val row = ItemProductSelectionBinding.inflate(layoutInflater, binding.productList, false)
+            row.productCode.text = product.item_code
+            row.productDescription.text = product.description
+            row.productUnit.text = product.unit
+            row.selectProductCheckBox.contentDescription = "Produk ${product.description}, ${product.unit}"
+            row.selectProductCheckBox.isChecked = product.id in selected
+            binding.productList.addView(row.root)
+            val checkbox = row.selectProductCheckBox
+            productChecks += product to checkbox
         }
     }
 
     private fun saveProductConfirmation(onSaved: (() -> Unit)? = null) {
-        viewModel.saveVisitProducts(
+        visitViewModel.saveVisitProducts(
             binding.competitorInput.text?.toString().orEmpty(),
             productChecks.filter { it.second.isChecked }.map { it.first.id },
             binding.competitorConfirmed.isChecked,
@@ -93,7 +109,7 @@ class ActiveVisitFragment : LocationStateFragment() {
             .setNegativeButton("Kembali", null)
             .setPositiveButton("Batalkan") { _, _ ->
                 val reason = input.text?.toString().orEmpty()
-                if (reason.isBlank()) toast("Alasan pembatalan wajib diisi.") else viewModel.cancelVisit(reason)
+                if (reason.isBlank()) toast("Alasan pembatalan wajib diisi.") else visitViewModel.cancelVisit(reason)
             }
             .show()
     }

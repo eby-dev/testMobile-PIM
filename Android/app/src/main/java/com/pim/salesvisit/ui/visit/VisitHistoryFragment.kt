@@ -1,8 +1,13 @@
-package com.pim.salesvisit.ui.visitimport com.pim.salesvisit.ui.common.addCardimport com.pim.salesvisit.ui.common.formatJakarta
+package com.pim.salesvisit.ui.visit
+
+import com.pim.salesvisit.ui.common.addCard
+import com.pim.salesvisit.ui.common.formatJakarta
+
 
 import com.pim.salesvisit.ui.common.StateFragment
 import com.pim.salesvisit.ui.common.LocationStateFragment
-import com.pim.salesvisit.viewmodel.MainViewModel
+import androidx.fragment.app.activityViewModels
+import com.pim.salesvisit.viewmodel.visit.VisitViewModel
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -12,6 +17,7 @@ import com.pim.salesvisit.data.dto.visit.VisitDto
 import com.pim.salesvisit.databinding.FragmentHistoryBinding
 
 class VisitHistoryFragment : StateFragment() {
+    private val visitViewModel: VisitViewModel by activityViewModels()
     private var _binding: FragmentHistoryBinding? = null
     private val binding get() = _binding!!
     private var renderedVisits: List<VisitDto>? = null
@@ -29,7 +35,7 @@ class VisitHistoryFragment : StateFragment() {
                 binding.visitList.removeAllViews()
                 state.visits.forEach { visit ->
                     addCard(binding.visitList, visit.customer?.name ?: "Customer #${visit.customer_id}", "${visit.check_in_at.formatJakarta()} · ${visit.status}") {
-                        viewModel.showVisit(visit)
+                        visitViewModel.showVisit(visit)
                     }
                 }
             }

@@ -1,16 +1,17 @@
-package com.pim.salesvisit.ui.common
+package com.pim.salesvisit.ui.common
+
 
 import com.pim.salesvisit.ui.common.StateFragment
 import com.pim.salesvisit.ui.common.LocationStateFragment
-import com.pim.salesvisit.viewmodel.MainViewModel
-import com.pim.salesvisit.viewmodel.AppState
+import com.pim.salesvisit.viewmodel.AppState
+import com.pim.salesvisit.viewmodel.AppStateStore
+
 import android.Manifest
 import android.content.pm.PackageManager
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -20,12 +21,10 @@ import com.google.android.gms.tasks.CancellationTokenSource
 import kotlinx.coroutines.launch
 
 abstract class StateFragment : Fragment() {
-    protected val viewModel: MainViewModel by activityViewModels()
-
     protected fun observeState(action: (AppState) -> Unit) {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.state.collect(action)
+                AppStateStore.state.collect(action)
             }
         }
     }

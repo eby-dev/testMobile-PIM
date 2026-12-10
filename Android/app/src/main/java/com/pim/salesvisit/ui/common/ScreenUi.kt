@@ -1,15 +1,18 @@
-package com.pim.salesvisit.ui.commonimport com.pim.salesvisit.R
+package com.pim.salesvisit.ui.common
+
+import com.pim.salesvisit.R
+
 
 import com.pim.salesvisit.ui.common.StateFragment
 import com.pim.salesvisit.ui.common.LocationStateFragment
-import com.pim.salesvisit.viewmodel.MainViewModel
 
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
-import com.bumptech.glide.Glideimport com.google.android.material.card.MaterialCardView
+import com.bumptech.glide.Glide
+import com.google.android.material.card.MaterialCardView
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -35,11 +38,21 @@ internal fun addCard(parent: LinearLayout, title: String, detail: String, action
 
 internal fun bindRemoteImage(url: String?, target: android.widget.ImageView) {
     if (url.isNullOrBlank()) {
-        Glide.with(target).clear(target)        target.visibility = View.GONE
+        Glide.with(target).clear(target)
+        target.visibility = View.GONE
         return
     }
     target.visibility = View.VISIBLE
-    val imageUrl = if (url.startsWith("http://") || url.startsWith("https://")) {        url    } else {        val baseUrl = java.net.URL(com.pim.salesvisit.BuildConfig.API_BASE_URL)        val photoPath = url.trimStart('/').removePrefix("api/")            .let { if (it.startsWith("storage/")) it else "storage/$it" }        java.net.URL(baseUrl, "/$photoPath").toString()    }    Glide.with(target).load(imageUrl).into(target)}
+    val imageUrl = if (url.startsWith("http://") || url.startsWith("https://")) {
+        url
+    } else {
+        val baseUrl = java.net.URL(com.pim.salesvisit.BuildConfig.API_BASE_URL)
+        val photoPath = url.trimStart('/').removePrefix("api/")
+            .let { if (it.startsWith("storage/")) it else "storage/$it" }
+        java.net.URL(baseUrl, "/$photoPath").toString()
+    }
+    Glide.with(target).load(imageUrl).into(target)
+}
 
 internal fun String.formatJakarta(): String = runCatching {
     DateTimeFormatter.ofPattern("dd MMM yyyy, HH:mm", Locale("id", "ID"))

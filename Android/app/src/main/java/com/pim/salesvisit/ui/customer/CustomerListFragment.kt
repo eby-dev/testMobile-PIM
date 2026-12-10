@@ -1,8 +1,12 @@
-package com.pim.salesvisit.ui.customerimport com.pim.salesvisit.ui.common.addCard
+package com.pim.salesvisit.ui.customer
+
+import com.pim.salesvisit.ui.common.addCard
+
 
 import com.pim.salesvisit.ui.common.StateFragment
 import com.pim.salesvisit.ui.common.LocationStateFragment
-import com.pim.salesvisit.viewmodel.MainViewModel
+import androidx.fragment.app.activityViewModels
+import com.pim.salesvisit.viewmodel.customer.CustomerViewModel
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -12,6 +16,7 @@ import com.pim.salesvisit.data.dto.customer.CustomerDto
 import com.pim.salesvisit.databinding.FragmentCustomersBinding
 
 class CustomerListFragment : StateFragment() {
+    private val customerViewModel: CustomerViewModel by activityViewModels()
     private var _binding: FragmentCustomersBinding? = null
     private val binding get() = _binding!!
     private var renderedCustomers: List<CustomerDto>? = null
@@ -22,9 +27,11 @@ class CustomerListFragment : StateFragment() {
     }
 
     override fun onViewCreated(view: View, state: Bundle?) {
-        binding.searchLayout.setEndIconOnClickListener { searchCustomers() }        binding.searchInput.setOnEditorActionListener { _, _, _ ->
-            searchCustomers(); true        }
-        binding.addCustomerButton.setOnClickListener { viewModel.newCustomer() }
+        binding.searchLayout.setEndIconOnClickListener { searchCustomers() }
+        binding.searchInput.setOnEditorActionListener { _, _, _ ->
+            searchCustomers(); true
+        }
+        binding.addCustomerButton.setOnClickListener { customerViewModel.newCustomer() }
         observeState { state ->
             if (renderedCustomers != state.customers) {
                 renderedCustomers = state.customers
@@ -32,13 +39,16 @@ class CustomerListFragment : StateFragment() {
             }
         }
     }
-    private fun searchCustomers() {        viewModel.searchCustomers(binding.searchInput.text?.toString().orEmpty())    }
+
+    private fun searchCustomers() {
+        customerViewModel.searchCustomers(binding.searchInput.text?.toString().orEmpty())
+    }
     private fun renderCustomers(customers: List<CustomerDto>) {
         binding.customerList.removeAllViews()
         binding.emptyMessage.visibility = if (customers.isEmpty()) View.VISIBLE else View.GONE
         customers.forEach { customer ->
             addCard(binding.customerList, customer.name, "${customer.city} · ${customer.contact_person}") {
-                viewModel.showCustomer(customer)
+                customerViewModel.showCustomer(customer)
             }
         }
     }

@@ -1,8 +1,14 @@
-package com.pim.salesvisit.ui.customerimport com.pim.salesvisit.ui.common.bindRemoteImage
+package com.pim.salesvisit.ui.customer
+
+import com.pim.salesvisit.ui.common.bindRemoteImage
+
 
 import com.pim.salesvisit.ui.common.StateFragment
 import com.pim.salesvisit.ui.common.LocationStateFragment
-import com.pim.salesvisit.viewmodel.MainViewModel
+import androidx.fragment.app.activityViewModels
+import com.pim.salesvisit.viewmodel.AppStateStore
+import com.pim.salesvisit.viewmodel.customer.CustomerViewModel
+import com.pim.salesvisit.viewmodel.visit.VisitViewModel
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -11,6 +17,8 @@ import android.view.ViewGroup
 import com.pim.salesvisit.databinding.FragmentCustomerDetailBinding
 
 class CustomerDetailFragment : LocationStateFragment() {
+    private val customerViewModel: CustomerViewModel by activityViewModels()
+    private val visitViewModel: VisitViewModel by activityViewModels()
     private var _binding: FragmentCustomerDetailBinding? = null
     private val binding get() = _binding!!
     private var renderedCustomerId: Long? = null
@@ -22,9 +30,9 @@ class CustomerDetailFragment : LocationStateFragment() {
 
     override fun onViewCreated(view: View, state: Bundle?) {
         binding.checkInButton.setOnClickListener {
-            viewModel.state.value.selectedCustomer?.let { customer -> requestLocation { lat, lon -> viewModel.startVisit(customer, lat, lon) } }
+            AppStateStore.state.value.selectedCustomer?.let { customer -> requestLocation { lat, lon -> visitViewModel.startVisit(customer, lat, lon) } }
         }
-        binding.editCustomerButton.setOnClickListener { viewModel.editCustomer() }
+        binding.editCustomerButton.setOnClickListener { customerViewModel.editCustomer() }
         observeState { state ->
             val customer = state.selectedCustomer
             binding.emptyMessage.visibility = if (customer == null) View.VISIBLE else View.GONE
@@ -35,8 +43,10 @@ class CustomerDetailFragment : LocationStateFragment() {
             binding.customerAddress.text = customer.address
             binding.customerCity.text = "Kota: ${customer.city}"
             binding.customerContact.text = "Contact person: ${customer.contact_person}"
-            if (renderedCustomerId != customer.id || renderedPhotoUrl != customer.photo_url) {                renderedCustomerId = customer.id
-                renderedPhotoUrl = customer.photo_url                bindRemoteImage(customer.photo_url, binding.customerPhoto)
+            if (renderedCustomerId != customer.id || renderedPhotoUrl != customer.photo_url) {
+                renderedCustomerId = customer.id
+                renderedPhotoUrl = customer.photo_url
+                bindRemoteImage(customer.photo_url, binding.customerPhoto)
             }
         }
     }

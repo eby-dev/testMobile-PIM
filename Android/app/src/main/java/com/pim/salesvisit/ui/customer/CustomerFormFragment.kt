@@ -1,8 +1,13 @@
-package com.pim.salesvisit.ui.customerimport com.pim.salesvisit.ui.common.bindRemoteImage
+package com.pim.salesvisit.ui.customer
+
+import com.pim.salesvisit.ui.common.bindRemoteImage
+
 
 import com.pim.salesvisit.ui.common.StateFragment
 import com.pim.salesvisit.ui.common.LocationStateFragment
-import com.pim.salesvisit.viewmodel.MainViewModel
+import androidx.fragment.app.activityViewModels
+import com.pim.salesvisit.viewmodel.AppStateStore
+import com.pim.salesvisit.viewmodel.customer.CustomerViewModel
 
 import android.app.Activity
 import android.content.Intent
@@ -15,11 +20,13 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.IntentCompat
-import com.bumptech.glide.Glideimport com.pim.salesvisit.data.dto.customer.CustomerDto
+import com.bumptech.glide.Glide
+import com.pim.salesvisit.data.dto.customer.CustomerDto
 import com.pim.salesvisit.databinding.FragmentCustomerFormBinding
 import java.io.File
 
 class CustomerFormFragment : StateFragment() {
+    private val customerViewModel: CustomerViewModel by activityViewModels()
     private var _binding: FragmentCustomerFormBinding? = null
     private val binding get() = _binding!!
     private var selectedPhotoFile: File? = null
@@ -37,7 +44,7 @@ class CustomerFormFragment : StateFragment() {
     }
 
     override fun onViewCreated(view: View, state: Bundle?) {
-        editingCustomer = viewModel.state.value.editingCustomer
+        editingCustomer = AppStateStore.state.value.editingCustomer
         binding.nameInput.setText(editingCustomer?.name.orEmpty())
         binding.addressInput.setText(editingCustomer?.address.orEmpty())
         binding.cityInput.setText(editingCustomer?.city.orEmpty())
@@ -53,7 +60,7 @@ class CustomerFormFragment : StateFragment() {
             val contact = binding.contactInput.text?.toString().orEmpty()
             if (listOf(name, address, city, contact).any { it.isBlank() }) {
                 toast("Nama, alamat, kota, dan contact person wajib diisi.")
-            } else viewModel.saveCustomer(name, address, city, contact, selectedPhotoFile)
+            } else customerViewModel.saveCustomer(name, address, city, contact, selectedPhotoFile)
         }
     }
 
@@ -63,7 +70,9 @@ class CustomerFormFragment : StateFragment() {
             requireContext().contentResolver.openInputStream(uri)?.use { input -> file.outputStream().use { output -> input.copyTo(output) } }
                 ?: error("Foto tidak bisa dibaca")
             selectedPhotoFile = file
-            binding.photoPreview.visibility = View.VISIBLE            Glide.with(binding.photoPreview).load(uri).centerCrop().into(binding.photoPreview)        }.onFailure { toast("Foto tidak dapat dibaca.") }
+            binding.photoPreview.visibility = View.VISIBLE
+            Glide.with(binding.photoPreview).load(uri).centerCrop().into(binding.photoPreview)
+        }.onFailure { toast("Foto tidak dapat dibaca.") }
     }
 
     private fun saveCameraPhoto(bitmap: Bitmap) {
@@ -71,7 +80,9 @@ class CustomerFormFragment : StateFragment() {
             val file = File(requireContext().cacheDir, "customer-${System.currentTimeMillis()}.jpg")
             file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 88, it) }
             selectedPhotoFile = file
-            binding.photoPreview.visibility = View.VISIBLE            Glide.with(binding.photoPreview).load(file).centerCrop().into(binding.photoPreview)        }.onFailure { toast("Foto tidak dapat disimpan.") }
+            binding.photoPreview.visibility = View.VISIBLE
+            Glide.with(binding.photoPreview).load(file).centerCrop().into(binding.photoPreview)
+        }.onFailure { toast("Foto tidak dapat disimpan.") }
     }
 
     override fun onDestroyView() { super.onDestroyView(); _binding = null }

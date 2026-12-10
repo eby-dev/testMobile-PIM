@@ -1,8 +1,10 @@
-package com.pim.salesvisit.ui.profile
+package com.pim.salesvisit.ui.profile
+
 
 import com.pim.salesvisit.ui.common.StateFragment
 import com.pim.salesvisit.ui.common.LocationStateFragment
-import com.pim.salesvisit.viewmodel.MainViewModel
+import androidx.fragment.app.activityViewModels
+import com.pim.salesvisit.viewmodel.auth.AuthViewModel
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -11,6 +13,7 @@ import android.view.ViewGroup
 import com.pim.salesvisit.databinding.FragmentProfileBinding
 
 class ProfileFragment : StateFragment() {
+    private val authViewModel: AuthViewModel by activityViewModels()
     private var _binding: FragmentProfileBinding? = null
     private val binding get() = _binding!!
 
@@ -20,7 +23,7 @@ class ProfileFragment : StateFragment() {
     }
 
     override fun onViewCreated(view: View, state: Bundle?) {
-        binding.logoutButton.setOnClickListener { viewModel.logout() }
+        binding.logoutButton.setOnClickListener { authViewModel.logout() }
         observeState { binding.userName.text = it.userName }
     }
 

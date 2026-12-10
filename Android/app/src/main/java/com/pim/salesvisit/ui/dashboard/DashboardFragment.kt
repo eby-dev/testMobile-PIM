@@ -1,8 +1,11 @@
-package com.pim.salesvisit.ui.dashboard
+package com.pim.salesvisit.ui.dashboard
+
 
 import com.pim.salesvisit.ui.common.StateFragment
 import com.pim.salesvisit.ui.common.LocationStateFragment
-import com.pim.salesvisit.viewmodel.MainViewModel
+import androidx.fragment.app.activityViewModels
+import com.pim.salesvisit.viewmodel.customer.CustomerViewModel
+import com.pim.salesvisit.viewmodel.visit.VisitViewModel
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -13,6 +16,8 @@ import java.time.Instant
 import java.time.ZoneId
 
 class DashboardFragment : StateFragment() {
+    private val customerViewModel: CustomerViewModel by activityViewModels()
+    private val visitViewModel: VisitViewModel by activityViewModels()
     private var _binding: FragmentDashboardBinding? = null
     private val binding get() = _binding!!
     private val jakarta = ZoneId.of("Asia/Jakarta")
@@ -23,9 +28,9 @@ class DashboardFragment : StateFragment() {
     }
 
     override fun onViewCreated(view: View, state: Bundle?) {
-        binding.checkInButton.setOnClickListener { viewModel.openCustomers() }
-        binding.historyButton.setOnClickListener { viewModel.openHistory() }
-        binding.continueVisitButton.setOnClickListener { viewModel.openActiveVisit() }
+        binding.checkInButton.setOnClickListener { customerViewModel.openCustomers() }
+        binding.historyButton.setOnClickListener { visitViewModel.openHistory() }
+        binding.continueVisitButton.setOnClickListener { visitViewModel.openActiveVisit() }
         observeState { state ->
             binding.greeting.text = "Halo, ${state.userName}"
             val today = java.time.LocalDate.now(jakarta)

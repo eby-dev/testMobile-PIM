@@ -1,8 +1,10 @@
-package com.pim.salesvisit.ui.auth
+package com.pim.salesvisit.ui.auth
+
 
 import com.pim.salesvisit.ui.common.StateFragment
 import com.pim.salesvisit.ui.common.LocationStateFragment
-import com.pim.salesvisit.viewmodel.MainViewModel
+import androidx.fragment.app.activityViewModels
+import com.pim.salesvisit.viewmodel.auth.AuthViewModel
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -11,6 +13,7 @@ import android.view.ViewGroup
 import com.pim.salesvisit.databinding.FragmentLoginBinding
 
 class LoginFragment : StateFragment() {
+    private val authViewModel: AuthViewModel by activityViewModels()
     private var _binding: FragmentLoginBinding? = null
     private val binding get() = _binding!!
 
@@ -24,7 +27,7 @@ class LoginFragment : StateFragment() {
             val email = binding.emailInput.text?.toString().orEmpty()
             val password = binding.passwordInput.text?.toString().orEmpty()
             if (email.isBlank() || password.isBlank()) toast("Email dan password wajib diisi.")
-            else viewModel.login(email, password)
+            else authViewModel.login(email, password)
         }
     }
 

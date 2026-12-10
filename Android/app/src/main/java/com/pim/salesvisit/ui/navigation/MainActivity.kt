@@ -4,7 +4,12 @@ import com.pim.salesvisit.R
 
 import com.pim.salesvisit.ui.common.StateFragment
 import com.pim.salesvisit.ui.common.LocationStateFragment
-import com.pim.salesvisit.viewmodel.MainViewModel
+import com.pim.salesvisit.viewmodel.AppStateStore
+import com.pim.salesvisit.viewmodel.auth.AuthViewModel
+import com.pim.salesvisit.viewmodel.customer.CustomerViewModel
+import com.pim.salesvisit.viewmodel.dashboard.DashboardViewModel
+import com.pim.salesvisit.viewmodel.profile.ProfileViewModel
+import com.pim.salesvisit.viewmodel.visit.VisitViewModel
 import com.pim.salesvisit.viewmodel.AppPage
 import com.pim.salesvisit.ui.auth.LoginFragment
 import com.pim.salesvisit.ui.dashboard.DashboardFragment
@@ -36,7 +41,11 @@ import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
-    private val viewModel: MainViewModel by viewModels()
+    private val authViewModel: AuthViewModel by viewModels()
+    private val dashboardViewModel: DashboardViewModel by viewModels()
+    private val profileViewModel: ProfileViewModel by viewModels()
+    private val customerViewModel: CustomerViewModel by viewModels()
+    private val visitViewModel: VisitViewModel by viewModels()
     private var currentPage: AppPage? = null
     private var lastMessage: String? = null
 
@@ -52,7 +61,7 @@ class MainActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.state.collect { state ->
+                AppStateStore.state.collect { state ->
                     if (currentPage != state.page) showPage(state.page)
                     binding.progressBar.visibility = if (state.loading) android.view.View.VISIBLE else android.view.View.GONE
                     if (!state.message.isNullOrBlank() && state.message != lastMessage) {
@@ -62,7 +71,7 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
-        viewModel.initialize()
+        authViewModel.initialize()
     }
 
     private fun configureSystemBars() {
@@ -88,10 +97,10 @@ class MainActivity : AppCompatActivity() {
     private fun configureNavigation() {
         binding.bottomNavigation.setOnItemSelectedListener { item ->
             when (item.itemId) {
-                R.id.nav_home -> viewModel.backToDashboard()
-                R.id.nav_customers -> viewModel.openCustomers()
-                R.id.nav_history -> viewModel.openHistory()
-                R.id.nav_profile -> viewModel.openProfile()
+                R.id.nav_home -> dashboardViewModel.backToDashboard()
+                R.id.nav_customers -> customerViewModel.openCustomers()
+                R.id.nav_history -> visitViewModel.openHistory()
+                R.id.nav_profile -> profileViewModel.openProfile()
             }
             true
         }
@@ -108,7 +117,7 @@ class MainActivity : AppCompatActivity() {
             AppPage.DASHBOARD -> "Beranda"
             AppPage.CUSTOMERS -> "Customer"
             AppPage.CUSTOMER_DETAIL -> "Detail customer"
-            AppPage.CUSTOMER_FORM -> if (viewModel.state.value.editingCustomer == null) "Tambah customer" else "Edit customer"
+            AppPage.CUSTOMER_FORM -> if (AppStateStore.state.value.editingCustomer == null) "Tambah customer" else "Edit customer"
             AppPage.ACTIVE_VISIT -> "Kunjungan aktif"
             AppPage.HISTORY -> "Riwayat kunjungan"
             AppPage.VISIT_DETAIL -> "Detail kunjungan"
@@ -145,13 +154,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun navigateBack() {
-        when (viewModel.state.value.page) {
+        when (AppStateStore.state.value.page) {
             AppPage.LOGIN, AppPage.DASHBOARD -> finish()
-            AppPage.CUSTOMERS, AppPage.HISTORY, AppPage.PROFILE -> viewModel.backToDashboard()
-            AppPage.CUSTOMER_DETAIL -> viewModel.openCustomers()
-            AppPage.CUSTOMER_FORM -> viewModel.state.value.editingCustomer?.let(viewModel::showCustomer) ?: viewModel.openCustomers()
-            AppPage.ACTIVE_VISIT -> viewModel.backToDashboard()
-            AppPage.VISIT_DETAIL -> viewModel.openHistory()
+            AppPage.CUSTOMERS, AppPage.HISTORY, AppPage.PROFILE -> dashboardViewModel.backToDashboard()
+            AppPage.CUSTOMER_DETAIL -> customerViewModel.openCustomers()
+            AppPage.CUSTOMER_FORM -> AppStateStore.state.value.editingCustomer?.let(customerViewModel::showCustomer) ?: customerViewModel.openCustomers()
+            AppPage.ACTIVE_VISIT -> dashboardViewModel.backToDashboard()
+            AppPage.VISIT_DETAIL -> visitViewModel.openHistory()
         }
     }
 }
