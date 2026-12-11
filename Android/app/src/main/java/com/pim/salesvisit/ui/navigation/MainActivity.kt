@@ -161,8 +161,9 @@ class MainActivity : AppCompatActivity() {
         when (AppStateStore.state.value.page) {
             AppPage.LOGIN, AppPage.DASHBOARD -> finish()
             AppPage.CUSTOMERS, AppPage.HISTORY, AppPage.PROFILE -> dashboardViewModel.backToDashboard()
-            AppPage.CUSTOMER_DETAIL -> customerViewModel.openCustomers()
-            AppPage.CUSTOMER_FORM -> AppStateStore.state.value.editingCustomer?.let(customerViewModel::showCustomer) ?: customerViewModel.openCustomers()
+            AppPage.CUSTOMER_DETAIL -> customerViewModel.openCustomers(AppStateStore.state.value.customerSearch)
+            AppPage.CUSTOMER_FORM -> AppStateStore.state.value.editingCustomer?.let(customerViewModel::showCustomer)
+                ?: customerViewModel.openCustomers(AppStateStore.state.value.customerSearch)
             AppPage.ACTIVE_VISIT -> dashboardViewModel.backToDashboard()
             AppPage.VISIT_DETAIL -> visitViewModel.openHistory()
         }

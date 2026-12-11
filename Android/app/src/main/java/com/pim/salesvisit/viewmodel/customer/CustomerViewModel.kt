@@ -12,19 +12,29 @@ import com.pim.salesvisit.data.remote.asTextPart
 import java.io.File
 
 class CustomerViewModel(application: Application) : FeatureViewModel(application) {
+    private companion object {
+        const val CACHE_TTL_MS = 60_000L
+    }
+
     private var customerListRequestId = 0
 
     fun openCustomers(search: String = "") {
+        val cachedState = AppStateStore.state.value
+        val hasCache = cachedState.customerSearch == search && cachedState.customerCurrentPage > 0
+        val cacheIsFresh = hasCache && System.currentTimeMillis() - cachedState.customerCachedAtMs < CACHE_TTL_MS
         val requestId = ++customerListRequestId
         update {
-            it.copy(
+            if (hasCache) it.copy(page = AppPage.CUSTOMERS)
+            else it.copy(
                 page = AppPage.CUSTOMERS,
                 customerSearch = search,
                 customerCurrentPage = 0,
                 customerLastPage = 1,
+                customerCachedAtMs = 0,
                 customers = emptyList(),
             )
         }
+        if (cacheIsFresh) return
         request(allowConcurrent = true) {
             val result = api.customers(search, 1)
             if (requestId != customerListRequestId) return@request
@@ -33,6 +43,7 @@ class CustomerViewModel(application: Application) : FeatureViewModel(application
                     customers = result.data,
                     customerCurrentPage = result.current_page ?: 1,
                     customerLastPage = result.last_page ?: 1,
+                    customerCachedAtMs = System.currentTimeMillis(),
                 )
             }
         }
@@ -46,6 +57,7 @@ class CustomerViewModel(application: Application) : FeatureViewModel(application
                 customerSearch = search,
                 customerCurrentPage = 0,
                 customerLastPage = 1,
+                customerCachedAtMs = 0,
                 customers = emptyList(),
             )
         }
@@ -57,6 +69,7 @@ class CustomerViewModel(application: Application) : FeatureViewModel(application
                     customers = result.data,
                     customerCurrentPage = result.current_page ?: 1,
                     customerLastPage = result.last_page ?: 1,
+                    customerCachedAtMs = System.currentTimeMillis(),
                 )
             }
         }
@@ -76,15 +89,13 @@ class CustomerViewModel(application: Application) : FeatureViewModel(application
                     customers = (it.customers + result.data).distinctBy(CustomerDto::id),
                     customerCurrentPage = result.current_page ?: page,
                     customerLastPage = result.last_page ?: it.customerLastPage,
+                    customerCachedAtMs = System.currentTimeMillis(),
                 )
             }
         }
     }
 
-    fun showCustomer(customer: CustomerDto) = request {
-        val selected = api.customer(customer.id).data
-        update { it.copy(page = AppPage.CUSTOMER_DETAIL, selectedCustomer = selected) }
-    }
+    fun showCustomer(customer: CustomerDto) = update { it.copy(page = AppPage.CUSTOMER_DETAIL, selectedCustomer = customer) }
 
     fun newCustomer() = update { it.copy(page = AppPage.CUSTOMER_FORM, editingCustomer = null, message = null) }
     fun editCustomer() = update { it.copy(page = AppPage.CUSTOMER_FORM, editingCustomer = it.selectedCustomer, message = null) }
@@ -96,7 +107,14 @@ class CustomerViewModel(application: Application) : FeatureViewModel(application
         } else {
             api.updateCustomer(editing.id, "PUT".asTextPart(), name.asTextPart(), address.asTextPart(), city.asTextPart(), contact.asTextPart(), photoFile?.asPhotoPart())
         }
-        update { it.copy(page = AppPage.CUSTOMER_DETAIL, selectedCustomer = result.data, message = result.message ?: "Customer berhasil disimpan.") }
+        update {
+            it.copy(
+                page = AppPage.CUSTOMER_DETAIL,
+                selectedCustomer = result.data,
+                customerCachedAtMs = 0,
+                message = result.message ?: "Customer berhasil disimpan.",
+            )
+        }
         if (result.possible_duplicate) update { it.copy(message = "Customer tersimpan. Nama dan kota mirip dengan data lain.") }
     }
 }

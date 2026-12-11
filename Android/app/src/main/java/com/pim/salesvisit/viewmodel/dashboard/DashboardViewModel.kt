@@ -6,10 +6,18 @@ import com.pim.salesvisit.viewmodel.AppStateStore
 import com.pim.salesvisit.viewmodel.FeatureViewModel
 
 import android.app.Application
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 
 class DashboardViewModel(application: Application) : FeatureViewModel(application) {
+    private companion object {
+        const val CACHE_TTL_MS = 60_000L
+    }
+
     fun loadDashboard() {
         update { it.copy(page = AppPage.DASHBOARD) }
+        val cachedAt = AppStateStore.state.value.dashboardCachedAtMs
+        if (cachedAt > 0 && System.currentTimeMillis() - cachedAt < CACHE_TTL_MS) return
         request(allowConcurrent = true) { loadDashboardData() }
     }
 
@@ -19,9 +27,21 @@ class DashboardViewModel(application: Application) : FeatureViewModel(applicatio
 
     fun openProfile() = update { it.copy(page = AppPage.PROFILE) }
 
-    private suspend fun loadDashboardData() {
-        val active = api.activeVisit().data
-        val visits = api.visits().data
-        update { it.copy(activeVisit = active, visits = visits) }
+    private suspend fun loadDashboardData() = coroutineScope {
+        val activeVisit = async { api.activeVisit().data }
+        val visits = async { api.visits() }
+        val active = activeVisit.await()
+        val history = visits.await()
+        val now = System.currentTimeMillis()
+        update {
+            it.copy(
+                activeVisit = active,
+                visits = history.data,
+                visitCurrentPage = history.current_page ?: 1,
+                visitLastPage = history.last_page ?: 1,
+                visitCachedAtMs = now,
+                dashboardCachedAtMs = now,
+            )
+        }
     }
 }

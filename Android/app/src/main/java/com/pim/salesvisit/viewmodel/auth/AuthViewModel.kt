@@ -7,6 +7,8 @@ import com.pim.salesvisit.viewmodel.FeatureViewModel
 
 import android.app.Application
 import com.pim.salesvisit.data.dto.auth.LoginRequest
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 
 class AuthViewModel(application: Application) : FeatureViewModel(application) {
     fun login(email: String, password: String) = request {
@@ -32,9 +34,22 @@ class AuthViewModel(application: Application) : FeatureViewModel(application) {
         if (!tokenStore.token.isNullOrBlank()) request { loadDashboardData() }
     }
 
-    private suspend fun loadDashboardData() {
-        val active = api.activeVisit().data
-        val visits = api.visits().data
-        update { it.copy(page = AppPage.DASHBOARD, activeVisit = active, visits = visits) }
+    private suspend fun loadDashboardData() = coroutineScope {
+        val activeVisit = async { api.activeVisit().data }
+        val visits = async { api.visits() }
+        val active = activeVisit.await()
+        val history = visits.await()
+        val now = System.currentTimeMillis()
+        update {
+            it.copy(
+                page = AppPage.DASHBOARD,
+                activeVisit = active,
+                visits = history.data,
+                visitCurrentPage = history.current_page ?: 1,
+                visitLastPage = history.last_page ?: 1,
+                visitCachedAtMs = now,
+                dashboardCachedAtMs = now,
+            )
+        }
     }
 }

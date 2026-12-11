@@ -17,6 +17,7 @@ data class AppState(
     val customerSearch: String = "",
     val customerCurrentPage: Int = 0,
     val customerLastPage: Int = 1,
+    val customerCachedAtMs: Long = 0,
     val selectedCustomer: CustomerDto? = null,
     val editingCustomer: CustomerDto? = null,
     val products: List<ProductDto> = emptyList(),
@@ -24,6 +25,8 @@ data class AppState(
     val visits: List<VisitDto> = emptyList(),
     val visitCurrentPage: Int = 0,
     val visitLastPage: Int = 1,
+    val visitCachedAtMs: Long = 0,
+    val dashboardCachedAtMs: Long = 0,
     val selectedVisit: VisitDto? = null,
 )
 

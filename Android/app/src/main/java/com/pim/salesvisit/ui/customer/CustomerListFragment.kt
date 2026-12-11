@@ -6,6 +6,7 @@ import com.pim.salesvisit.ui.common.addCard
 import com.pim.salesvisit.ui.common.StateFragment
 import com.pim.salesvisit.ui.common.LocationStateFragment
 import androidx.fragment.app.activityViewModels
+import com.pim.salesvisit.viewmodel.AppStateStore
 import com.pim.salesvisit.viewmodel.customer.CustomerViewModel
 
 import android.os.Bundle
@@ -27,6 +28,7 @@ class CustomerListFragment : StateFragment() {
     }
 
     override fun onViewCreated(view: View, state: Bundle?) {
+        binding.searchInput.setText(AppStateStore.state.value.customerSearch)
         binding.searchLayout.setEndIconOnClickListener { searchCustomers() }
         binding.searchInput.setOnEditorActionListener { _, _, _ ->
             searchCustomers(); true
