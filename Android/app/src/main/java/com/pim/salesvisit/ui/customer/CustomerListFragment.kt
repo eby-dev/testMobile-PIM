@@ -32,11 +32,16 @@ class CustomerListFragment : StateFragment() {
             searchCustomers(); true
         }
         binding.addCustomerButton.setOnClickListener { customerViewModel.newCustomer() }
+        binding.loadMoreCustomersButton.setOnClickListener { customerViewModel.loadMoreCustomers() }
         observeState { state ->
             if (renderedCustomers != state.customers) {
                 renderedCustomers = state.customers
                 renderCustomers(state.customers)
             }
+            binding.emptyMessage.visibility = if (state.customers.isEmpty() && !state.loading) View.VISIBLE else View.GONE
+            binding.loadMoreCustomersButton.visibility =
+                if (state.customerCurrentPage in 1 until state.customerLastPage) View.VISIBLE else View.GONE
+            binding.loadMoreCustomersButton.isEnabled = !state.loading
         }
     }
 
@@ -45,7 +50,6 @@ class CustomerListFragment : StateFragment() {
     }
     private fun renderCustomers(customers: List<CustomerDto>) {
         binding.customerList.removeAllViews()
-        binding.emptyMessage.visibility = if (customers.isEmpty()) View.VISIBLE else View.GONE
         customers.forEach { customer ->
             addCard(binding.customerList, customer.name, "${customer.city} · ${customer.contact_person}") {
                 customerViewModel.showCustomer(customer)

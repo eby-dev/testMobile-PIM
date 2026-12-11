@@ -36,7 +36,10 @@ import java.io.File
 interface ApiService {
     @POST("login") suspend fun login(@Body request: LoginRequest): LoginResponse
     @POST("logout") suspend fun logout(): MessageResponse
-    @GET("customers") suspend fun customers(@Query("search") search: String = ""): CustomerPage
+    @GET("customers") suspend fun customers(
+        @Query("search") search: String = "",
+        @Query("page") page: Int = 1,
+    ): CustomerPage
     @GET("customers/{id}") suspend fun customer(@Path("id") id: Long): CustomerEnvelope
     @Multipart @POST("customers") suspend fun createCustomer(
         @Part("name") name: okhttp3.RequestBody,
@@ -56,7 +59,7 @@ interface ApiService {
     ): CustomerEnvelope
     @GET("products") suspend fun products(): ProductList
     @GET("visits/active") suspend fun activeVisit(): VisitEnvelope
-    @GET("visits") suspend fun visits(): VisitPage
+    @GET("visits") suspend fun visits(@Query("page") page: Int = 1): VisitPage
     @GET("visits/{id}") suspend fun visit(@Path("id") id: Long): VisitEnvelope
     @POST("visits/check-in") suspend fun checkIn(@Body request: CheckInRequest): VisitEnvelope
     @PUT("visits/{id}/products") suspend fun saveProducts(@Path("id") id: Long, @Body request: SaveVisitProductsRequest): VisitEnvelope

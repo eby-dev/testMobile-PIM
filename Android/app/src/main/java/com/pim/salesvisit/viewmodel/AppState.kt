@@ -14,11 +14,16 @@ data class AppState(
     val message: String? = null,
     val userName: String = "",
     val customers: List<CustomerDto> = emptyList(),
+    val customerSearch: String = "",
+    val customerCurrentPage: Int = 0,
+    val customerLastPage: Int = 1,
     val selectedCustomer: CustomerDto? = null,
     val editingCustomer: CustomerDto? = null,
     val products: List<ProductDto> = emptyList(),
     val activeVisit: VisitDto? = null,
     val visits: List<VisitDto> = emptyList(),
+    val visitCurrentPage: Int = 0,
+    val visitLastPage: Int = 1,
     val selectedVisit: VisitDto? = null,
 )
 

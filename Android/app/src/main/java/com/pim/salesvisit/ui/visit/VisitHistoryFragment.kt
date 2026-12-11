@@ -28,10 +28,10 @@ class VisitHistoryFragment : StateFragment() {
     }
 
     override fun onViewCreated(view: View, state: Bundle?) {
+        binding.loadMoreVisitsButton.setOnClickListener { visitViewModel.loadMoreHistory() }
         observeState { state ->
             if (renderedVisits != state.visits) {
                 renderedVisits = state.visits
-                binding.emptyMessage.visibility = if (state.visits.isEmpty()) View.VISIBLE else View.GONE
                 binding.visitList.removeAllViews()
                 state.visits.forEach { visit ->
                     addCard(binding.visitList, visit.customer?.name ?: "Customer #${visit.customer_id}", "${visit.check_in_at.formatJakarta()} · ${visit.status}") {
@@ -39,6 +39,10 @@ class VisitHistoryFragment : StateFragment() {
                     }
                 }
             }
+            binding.emptyMessage.visibility = if (state.visits.isEmpty() && !state.loading) View.VISIBLE else View.GONE
+            binding.loadMoreVisitsButton.visibility =
+                if (state.visitCurrentPage in 1 until state.visitLastPage) View.VISIBLE else View.GONE
+            binding.loadMoreVisitsButton.isEnabled = !state.loading
         }
     }
 

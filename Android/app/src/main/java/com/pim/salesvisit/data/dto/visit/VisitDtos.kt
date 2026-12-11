@@ -24,7 +24,11 @@ data class VisitDto(
 
 data class CompetitorProductDto(val id: Long, val product_name: String)
 data class VisitEnvelope(val data: VisitDto?, val message: String? = null)
-data class VisitPage(val data: List<VisitDto>)
+data class VisitPage(
+    val data: List<VisitDto>,
+    val current_page: Int? = null,
+    val last_page: Int? = null,
+)
 data class CheckInRequest(val customer_id: Long, val latitude: Double, val longitude: Double)
 data class CoordinatesRequest(val latitude: Double, val longitude: Double)
 data class CancelVisitRequest(val reason: String)

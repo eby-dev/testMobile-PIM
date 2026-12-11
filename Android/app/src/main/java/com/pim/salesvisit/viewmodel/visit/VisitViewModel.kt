@@ -13,6 +13,8 @@ import com.pim.salesvisit.data.dto.visit.CoordinatesRequest
 import com.pim.salesvisit.data.dto.visit.SaveVisitProductsRequest
 
 class VisitViewModel(application: Application) : FeatureViewModel(application) {
+    private var historyRequestId = 0
+
     fun startVisit(customer: CustomerDto, latitude: Double, longitude: Double) = request {
         val visit = api.checkIn(CheckInRequest(customer.id, latitude, longitude)).data
         val products = api.products().data
@@ -48,10 +50,43 @@ class VisitViewModel(application: Application) : FeatureViewModel(application) {
     }
 
     fun openHistory() {
-        update { it.copy(page = AppPage.HISTORY) }
+        val requestId = ++historyRequestId
+        update {
+            it.copy(
+                page = AppPage.HISTORY,
+                visitCurrentPage = 0,
+                visitLastPage = 1,
+                visits = emptyList(),
+            )
+        }
         request(allowConcurrent = true) {
-            val visits = api.visits().data
-            update { it.copy(visits = visits) }
+            val result = api.visits(1)
+            if (requestId != historyRequestId) return@request
+            update {
+                if (it.page != AppPage.HISTORY) it else it.copy(
+                    visits = result.data,
+                    visitCurrentPage = result.current_page ?: 1,
+                    visitLastPage = result.last_page ?: 1,
+                )
+            }
+        }
+    }
+
+    fun loadMoreHistory() {
+        val state = AppStateStore.state.value
+        if (state.visitCurrentPage >= state.visitLastPage) return
+        val page = state.visitCurrentPage + 1
+        val requestId = historyRequestId
+        request {
+            val result = api.visits(page)
+            update {
+                if (requestId != historyRequestId || it.page != AppPage.HISTORY) it
+                else it.copy(
+                    visits = (it.visits + result.data).distinctBy { visit -> visit.id },
+                    visitCurrentPage = result.current_page ?: page,
+                    visitLastPage = result.last_page ?: it.visitLastPage,
+                )
+            }
         }
     }
 

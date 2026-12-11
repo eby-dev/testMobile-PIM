@@ -12,17 +12,73 @@ import com.pim.salesvisit.data.remote.asTextPart
 import java.io.File
 
 class CustomerViewModel(application: Application) : FeatureViewModel(application) {
+    private var customerListRequestId = 0
+
     fun openCustomers(search: String = "") {
-        update { it.copy(page = AppPage.CUSTOMERS) }
+        val requestId = ++customerListRequestId
+        update {
+            it.copy(
+                page = AppPage.CUSTOMERS,
+                customerSearch = search,
+                customerCurrentPage = 0,
+                customerLastPage = 1,
+                customers = emptyList(),
+            )
+        }
         request(allowConcurrent = true) {
-            val customers = api.customers(search).data
-            update { it.copy(customers = customers) }
+            val result = api.customers(search, 1)
+            if (requestId != customerListRequestId) return@request
+            update {
+                if (it.page != AppPage.CUSTOMERS) it else it.copy(
+                    customers = result.data,
+                    customerCurrentPage = result.current_page ?: 1,
+                    customerLastPage = result.last_page ?: 1,
+                )
+            }
         }
     }
 
-    fun searchCustomers(search: String) = request {
-        val customers = api.customers(search).data
-        update { it.copy(customers = customers, page = AppPage.CUSTOMERS) }
+    fun searchCustomers(search: String) {
+        val requestId = ++customerListRequestId
+        update {
+            it.copy(
+                page = AppPage.CUSTOMERS,
+                customerSearch = search,
+                customerCurrentPage = 0,
+                customerLastPage = 1,
+                customers = emptyList(),
+            )
+        }
+        request(allowConcurrent = true) {
+            val result = api.customers(search, 1)
+            if (requestId != customerListRequestId) return@request
+            update {
+                if (it.page != AppPage.CUSTOMERS) it else it.copy(
+                    customers = result.data,
+                    customerCurrentPage = result.current_page ?: 1,
+                    customerLastPage = result.last_page ?: 1,
+                )
+            }
+        }
+    }
+
+    fun loadMoreCustomers() {
+        val state = AppStateStore.state.value
+        if (state.customerCurrentPage >= state.customerLastPage) return
+        val search = state.customerSearch
+        val page = state.customerCurrentPage + 1
+        val requestId = customerListRequestId
+        request {
+            val result = api.customers(search, page)
+            update {
+                if (requestId != customerListRequestId || it.page != AppPage.CUSTOMERS || it.customerSearch != search) it
+                else it.copy(
+                    customers = (it.customers + result.data).distinctBy(CustomerDto::id),
+                    customerCurrentPage = result.current_page ?: page,
+                    customerLastPage = result.last_page ?: it.customerLastPage,
+                )
+            }
+        }
     }
 
     fun showCustomer(customer: CustomerDto) = request {
