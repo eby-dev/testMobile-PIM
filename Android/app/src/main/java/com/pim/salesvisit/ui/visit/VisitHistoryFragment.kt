@@ -28,8 +28,11 @@ class VisitHistoryFragment : StateFragment() {
     }
 
     override fun onViewCreated(view: View, state: Bundle?) {
+        binding.refreshLayout.setColorSchemeResources(com.pim.salesvisit.R.color.pim_red_dark)
+        binding.refreshLayout.setOnRefreshListener { visitViewModel.refreshHistory() }
         binding.loadMoreVisitsButton.setOnClickListener { visitViewModel.loadMoreHistory() }
         observeState { state ->
+            binding.refreshLayout.isRefreshing = state.loading
             if (renderedVisits != state.visits) {
                 renderedVisits = state.visits
                 binding.visitList.removeAllViews()

@@ -14,12 +14,14 @@ class DashboardViewModel(application: Application) : FeatureViewModel(applicatio
         const val CACHE_TTL_MS = 60_000L
     }
 
-    fun loadDashboard() {
+    fun loadDashboard(forceRefresh: Boolean = false) {
         update { it.copy(page = AppPage.DASHBOARD) }
         val cachedAt = AppStateStore.state.value.dashboardCachedAtMs
-        if (cachedAt > 0 && System.currentTimeMillis() - cachedAt < CACHE_TTL_MS) return
+        if (!forceRefresh && cachedAt > 0 && System.currentTimeMillis() - cachedAt < CACHE_TTL_MS) return
         request(allowConcurrent = true) { loadDashboardData() }
     }
+
+    fun refreshDashboard() = loadDashboard(forceRefresh = true)
 
     fun backToDashboard() = loadDashboard()
 

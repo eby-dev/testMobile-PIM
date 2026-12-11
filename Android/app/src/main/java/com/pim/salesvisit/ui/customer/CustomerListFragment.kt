@@ -28,6 +28,8 @@ class CustomerListFragment : StateFragment() {
     }
 
     override fun onViewCreated(view: View, state: Bundle?) {
+        binding.refreshLayout.setColorSchemeResources(com.pim.salesvisit.R.color.pim_red_dark)
+        binding.refreshLayout.setOnRefreshListener { customerViewModel.refreshCustomers() }
         binding.searchInput.setText(AppStateStore.state.value.customerSearch)
         binding.searchLayout.setEndIconOnClickListener { searchCustomers() }
         binding.searchInput.setOnEditorActionListener { _, _, _ ->
@@ -36,6 +38,7 @@ class CustomerListFragment : StateFragment() {
         binding.addCustomerButton.setOnClickListener { customerViewModel.newCustomer() }
         binding.loadMoreCustomersButton.setOnClickListener { customerViewModel.loadMoreCustomers() }
         observeState { state ->
+            binding.refreshLayout.isRefreshing = state.loading
             if (renderedCustomers != state.customers) {
                 renderedCustomers = state.customers
                 renderCustomers(state.customers)

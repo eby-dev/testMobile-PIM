@@ -68,7 +68,7 @@ class VisitViewModel(application: Application) : FeatureViewModel(application) {
         loadDashboardData()
     }
 
-    fun openHistory() {
+    fun openHistory(forceRefresh: Boolean = false) {
         val cachedState = AppStateStore.state.value
         val hasCache = cachedState.visitCurrentPage > 0
         val cacheIsFresh = hasCache && System.currentTimeMillis() - cachedState.visitCachedAtMs < CACHE_TTL_MS
@@ -83,7 +83,7 @@ class VisitViewModel(application: Application) : FeatureViewModel(application) {
                 visits = emptyList(),
             )
         }
-        if (cacheIsFresh) return
+        if (cacheIsFresh && !forceRefresh) return
         request(allowConcurrent = true) {
             val result = api.visits(1)
             if (requestId != historyRequestId) return@request
@@ -97,6 +97,8 @@ class VisitViewModel(application: Application) : FeatureViewModel(application) {
             }
         }
     }
+
+    fun refreshHistory() = openHistory(forceRefresh = true)
 
     fun loadMoreHistory() {
         val state = AppStateStore.state.value

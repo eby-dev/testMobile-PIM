@@ -5,6 +5,7 @@ import com.pim.salesvisit.ui.common.StateFragment
 import com.pim.salesvisit.ui.common.LocationStateFragment
 import androidx.fragment.app.activityViewModels
 import com.pim.salesvisit.viewmodel.customer.CustomerViewModel
+import com.pim.salesvisit.viewmodel.dashboard.DashboardViewModel
 import com.pim.salesvisit.viewmodel.visit.VisitViewModel
 
 import android.os.Bundle
@@ -16,6 +17,7 @@ import java.time.Instant
 import java.time.ZoneId
 
 class DashboardFragment : StateFragment() {
+    private val dashboardViewModel: DashboardViewModel by activityViewModels()
     private val customerViewModel: CustomerViewModel by activityViewModels()
     private val visitViewModel: VisitViewModel by activityViewModels()
     private var _binding: FragmentDashboardBinding? = null
@@ -28,10 +30,13 @@ class DashboardFragment : StateFragment() {
     }
 
     override fun onViewCreated(view: View, state: Bundle?) {
+        binding.refreshLayout.setColorSchemeResources(com.pim.salesvisit.R.color.pim_red_dark)
+        binding.refreshLayout.setOnRefreshListener { dashboardViewModel.refreshDashboard() }
         binding.checkInButton.setOnClickListener { customerViewModel.openCustomers() }
         binding.historyButton.setOnClickListener { visitViewModel.openHistory() }
         binding.continueVisitButton.setOnClickListener { visitViewModel.openActiveVisit() }
         observeState { state ->
+            binding.refreshLayout.isRefreshing = state.loading
             binding.greeting.text = "Halo, ${state.userName}"
             val today = java.time.LocalDate.now(jakarta)
             val count = state.visits.count { visit ->

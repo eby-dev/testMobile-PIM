@@ -18,7 +18,7 @@ class CustomerViewModel(application: Application) : FeatureViewModel(application
 
     private var customerListRequestId = 0
 
-    fun openCustomers(search: String = "") {
+    fun openCustomers(search: String = "", forceRefresh: Boolean = false) {
         val cachedState = AppStateStore.state.value
         val hasCache = cachedState.customerSearch == search && cachedState.customerCurrentPage > 0
         val cacheIsFresh = hasCache && System.currentTimeMillis() - cachedState.customerCachedAtMs < CACHE_TTL_MS
@@ -34,7 +34,7 @@ class CustomerViewModel(application: Application) : FeatureViewModel(application
                 customers = emptyList(),
             )
         }
-        if (cacheIsFresh) return
+        if (cacheIsFresh && !forceRefresh) return
         request(allowConcurrent = true) {
             val result = api.customers(search, 1)
             if (requestId != customerListRequestId) return@request
@@ -48,6 +48,8 @@ class CustomerViewModel(application: Application) : FeatureViewModel(application
             }
         }
     }
+
+    fun refreshCustomers() = openCustomers(AppStateStore.state.value.customerSearch, forceRefresh = true)
 
     fun searchCustomers(search: String) {
         val requestId = ++customerListRequestId
