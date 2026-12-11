@@ -1,44 +1,27 @@
 # PIM Sales Visit
 
-Aplikasi mobile untuk mengelola customer dan mencatat kunjungan sales. Mobile memakai API Laravel; data aplikasi disimpan di MySQL.
+Aplikasi technical test untuk membantu sales mengelola data customer dan mencatat kunjungan. Project terdiri dari aplikasi Android, REST API Laravel, dan halaman Web sederhana untuk melihat data.
 
-## Isi project
+## Isi repository
 
-- `BE/` — Laravel REST API, halaman Web admin, autentikasi Sanctum, dan database.
-- `Android/` — aplikasi native Kotlin dengan MVVM dan Material Design 3.
-- `BE/API.md` — endpoint, payload, dan aturan API.
+- [`Android/`](Android/README.md) — aplikasi Android native Kotlin dan panduan pemakaian.
+- [`BE/`](BE/README.md) — backend Laravel, cara menjalankan, akun demo, dan halaman Web.
+- [`BE/API.md`](BE/API.md) — dokumentasi endpoint API.
 
-## Menjalankan backend
+## Mulai menjalankan
 
-1. Buat database MySQL, lalu salin `BE/.env.example` menjadi `BE/.env`.
-2. Atur `DB_*`, `APP_URL`, dan `APP_TIMEZONE=Asia/Jakarta` di `.env`. Untuk akses melalui tunnel gunakan URL HTTPS publik, misalnya `https://pim.ahmadabuhasan.com`.
-3. Dari folder `BE/`, jalankan:
+1. Siapkan dan jalankan backend mengikuti [README Backend](BE/README.md).
+2. Atur alamat API, lalu buka dan jalankan aplikasi mengikuti [README Android](Android/README.md).
 
-   ```bash
-   composer install
-   php artisan key:generate
-   php artisan migrate --seed
-   php artisan storage:link
-   php artisan serve --host=0.0.0.0
-   ```
+Android harus dapat menjangkau alamat backend. Untuk perangkat fisik, gunakan alamat IP komputer di jaringan yang sama atau URL HTTPS publik. `localhost` pada ponsel menunjuk ke ponsel itu sendiri.
 
-| Pengguna | Email | Password | Akses |
+## Akun demo
+
+| Peran | Email | Kata sandi | Digunakan untuk |
 | --- | --- | --- | --- |
-| Admin | `admin@pim.test` | `admin` | Web |
-| Sales 1 | `sales1@pim.test` | `sales1` | Mobile |
-| Sales 2 | `sales2@pim.test` | `sales2` | Mobile |
-| Sales 3 | `sales3@pim.test` | `sales3` | Mobile |
+| Admin | `admin@pim.test` | `admin` | Halaman Web |
+| Sales 1 | `sales1@pim.test` | `sales1` | Aplikasi Android |
+| Sales 2 | `sales2@pim.test` | `sales2` | Aplikasi Android |
+| Sales 3 | `sales3@pim.test` | `sales3` | Aplikasi Android |
 
-## Menjalankan Mobile
-
-Buka folder `Android/` di Android Studio. Atur `API_BASE_URL` di `Android/local.properties`, dengan garis `sdk.dir` tetap dipertahankan:
-
-```properties
-API_BASE_URL=https://pim.ahmadabuhasan.com/api/
-```
-
-Emulator lokal biasanya menggunakan `http://10.0.2.2:8000/api/`. Untuk perangkat fisik, gunakan IP komputer pada jaringan yang sama atau URL HTTPS publik.
-
-## APK
-
-Untuk membuat APK debug, jalankan `gradlew.bat assembleDebug` dari folder `Android/`. APK akan berada di `Android/app/build/outputs/apk/debug/app-debug.apk`.
+Akun demo dibuat oleh database seeder. Gunakan hanya untuk lingkungan pengujian.
